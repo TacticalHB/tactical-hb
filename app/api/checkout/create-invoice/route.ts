@@ -168,6 +168,12 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  /* A code that takes nothing off is not used (17 Dec 2026). A bag holding
+     only a set or the Christmas-offer hookah has nothing a code may come off,
+     and for a guest nothing below would clear it — the payment would have
+     spent a single-use gift code for €0. */
+  if (voucherCode && discount.eur <= 0) voucherCode = null;
+
   /* ---- The rank discount ---------------------------------------------------
      Read here rather than taken from the request: the browser is never asked
      what rank it thinks it is, for the same reason it is never asked what the

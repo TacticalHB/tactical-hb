@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { products } from "@/lib/products";
 import { searchAddons } from "@/lib/addons";
 import Price from "./Price";
-import { money } from "@/lib/currency";
+import { linePrice } from "./CartContext";
 import { t } from "@/lib/i18n-text";
 
 export default function SearchOverlay({
@@ -167,7 +167,7 @@ export default function SearchOverlay({
                             <div className="text-sm font-medium truncate" style={{ color: "var(--text)" }}>{name}</div>
                             <div className="text-xs tracking-widest uppercase" style={{ color: "var(--text-faint)" }}>{p.category}</div>
                           </div>
-                          <span className="font-display text-lg" style={{ color: "var(--accent-ink)" }}><Price money={money(p.price, p.priceUah)} locale={locale} /></span>
+                          <span className="font-display text-lg" style={{ color: "var(--accent-ink)" }}><Price money={linePrice({ slug: p.slug, qty: 1 })} locale={locale} /></span>
                         </button>
                       </li>
                     );

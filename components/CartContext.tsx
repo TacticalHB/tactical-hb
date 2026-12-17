@@ -4,6 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { products, Product } from "@/lib/products";
 import { addMoney, money, scaleMoney, subtractMoney, type Money } from "@/lib/currency";
 import { bundleFor, type Bundle } from "@/lib/bundle";
+import { christmasTotal, onChristmasOffer } from "@/lib/christmas";
+import { useChristmas } from "@/components/christmas/useChristmas";
 import { materialUpcharge } from "@/lib/hmd-options";
 import { timerUpcharge } from "@/lib/windcover-options";
 
@@ -21,8 +23,21 @@ export function lineKey(slug: string, o?: CartOptions): string {
   return [slug, o?.variant ?? "", o?.lid ? "lid" : "", o?.rubber ? "rubber" : "", o?.timer ? "timer" : ""].join("|");
 }
 
-/** Price of one unit of a line: variant price + any add-ons. */
+/**
+ * Price of one unit of a line: variant price + any add-ons.
+ *
+ * During the Christmas offer (lib/christmas) the hookah's price depends on how
+ * many there are, so this is the line's offer total shared over its quantity.
+ */
 export function linePrice(line: CartLine): Money {
+  const full = lineFullPrice(line);
+  if (!onChristmasOffer(line.slug) || line.qty < 1) return full;
+  const total = christmasTotal(full, line.qty);
+  return { eur: total.eur / line.qty, uah: total.uah / line.qty };
+}
+
+/** The same unit at its ordinary price, before any offer. */
+export function lineFullPrice(line: CartLine): Money {
   const p = products.find((x) => x.slug === line.slug);
   if (!p) return money(0, 0);
   const v = line.options?.variant
@@ -60,7 +75,9 @@ type CartCtx = {
     product: Product,
     sourceEl?: HTMLElement | null,
     options?: CartOptions,
-    showPanel?: boolean
+    showPanel?: boolean,
+    /** How many to add. One unless the caller says otherwise. */
+    count?: number
   ) => void;
   removeLine: (key: string) => void;
   /** Re-configure a line already in the bag (see the timer suggestion). */
@@ -94,6 +111,8 @@ export function useCart() {
 const STORAGE = "tct-cart";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  // Re-prices the bag the moment the Christmas offer ends (lib/christmas).
+  useChristmas();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [bump, setBump] = useState(0);
@@ -181,7 +200,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const subtotal = bundle ? subtractMoney(subtotalFull, bundle.saved) : subtotalFull;
   const setTotal = lines.reduce<Money>((s, l) => {
     const p = products.find((x) => x.slug === l.slug);
-    return p?.category === "set" ? addMoney(s, scaleMoney(linePrice(l), l.qty)) : s;
+    return p?.category === "set" || onChristmasOffer(l.slug) ? addMoney(s, scaleMoney(linePrice(l), l.qty)) : s;
   }, money(0, 0));
   const discountable = subtractMoney(subtotal, setTotal);
 
@@ -189,7 +208,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     product: Product,
     sourceEl?: HTMLElement | null,
     options?: CartOptions,
-    showPanel = false
+    showPanel = false,
+    count = 1
   ) => {
     // Pick the currently VISIBLE cart icon (nav renders both a desktop and a
     // mobile bag; the hidden one reports a zero-size rect at 0,0).
@@ -241,9 +261,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const ex = prev.find((l) => lineKey(l.slug, l.options) === key);
       if (ex)
         return prev.map((l) =>
-          lineKey(l.slug, l.options) === key ? { ...l, qty: l.qty + 1 } : l
+          lineKey(l.slug, l.options) === key ? { ...l, qty: l.qty + count } : l
         );
-      return [...prev, { slug: product.slug, qty: 1, options }];
+      return [...prev, { slug: product.slug, qty: count, options }];
     });
     setBump((b) => b + 1);
     /* RECORD WHAT WENT IN, whichever way it went in. This used to sit inside
@@ -251,7 +271,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
        the fly-to-cart animation instead of the panel — left `lastAdded` stale
        and the cart's pairing suggestion had nothing to work from. Opening the
        panel stays conditional; remembering does not. */
-    setLastAdded({ slug: product.slug, qty: 1, options });
+    setLastAdded({ slug: product.slug, qty: count, options });
     if (showPanel) setAddedOpen(true);
   }, []);
 

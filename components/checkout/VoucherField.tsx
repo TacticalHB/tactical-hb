@@ -55,6 +55,8 @@ export default function VoucherField({
         return t(locale, { uk: "Цей ваучер вже використано.", en: "This voucher has already been used.", ja: "このバウチャーはすでに使用済みです。", ar: "هذه القسيمة مستخدَمة بالفعل." });
       case "expired":
         return t(locale, { uk: "Термін дії ваучера минув.", en: "This voucher has expired.", ja: "このバウチャーは有効期限が切れています。", ar: "انتهت صلاحية هذه القسيمة." });
+      case "not_eligible":
+        return t(locale, { uk: "Код не діє на товари у цьому кошику.", en: "Codes don't apply to what's in this bag.", ja: "バッグ内の商品にはコードをご利用いただけません。", ar: "الرموز لا تنطبق على محتويات هذه الحقيبة." });
       case "min_order":
         return t(locale, {
           uk: `Ваучер діє від ${formatMoney(money(r.minOrderEur ?? 0), currencyForLocale(locale))}.`,

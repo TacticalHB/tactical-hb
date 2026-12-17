@@ -3,7 +3,8 @@
 import ProductThumb from "@/components/ProductThumb";
 import PreorderNotice from "@/components/cart/PreorderNotice";
 import { pick, t } from "@/lib/i18n-text";
-import { useCart, lineKey, linePrice } from "@/components/CartContext";
+import OfferNote from "@/components/christmas/OfferNote";
+import { useCart, lineKey, lineFullPrice, linePrice } from "@/components/CartContext";
 import { describeLine } from "@/lib/cart-display";
 import Price from "@/components/Price";
 import LineTotal from "@/components/LineTotal";
@@ -115,7 +116,7 @@ export default function OrderSummaryPanel({
                 )}
               </div>
               <div className="text-[13px] shrink-0" style={{ color: "var(--text)" }}>
-                <LineTotal unit={linePrice(l)} qty={l.qty} locale={locale} />
+                <LineTotal unit={linePrice(l)} full={lineFullPrice(l)} qty={l.qty} locale={locale} />
               </div>
             </li>
           );
@@ -123,6 +124,7 @@ export default function OrderSummaryPanel({
       </ul>
 
       <PreorderNotice lines={lines} locale={locale} className="mb-5" />
+      <OfferNote locale={locale} className="mb-5" />
 
       <div className="flex flex-col gap-2.5 text-[13px] pt-5" style={{ borderTop: "1px solid var(--border-strong)" }}>
         <div className="flex items-center justify-between">

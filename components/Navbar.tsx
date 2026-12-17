@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SantaHat from "./christmas/SantaHat";
 import Wordmark from "@/components/Wordmark";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
@@ -135,7 +136,11 @@ export default function Navbar({ locale }: { locale: string }) {
             className="flex items-center h-11 shrink-0"
             /* dir="ltr" travels with the mark now, inside Wordmark. */
           >
-            <Wordmark className="text-[15px] md:text-[17px]" />
+            <span dir="ltr" className="relative inline-flex">
+              <Wordmark className="text-[15px] md:text-[17px]" />
+              {/* Christmas only (lib/christmas). */}
+              <SantaHat className="w-[19px] md:w-[21px] -left-[9px] -top-[12px] md:-top-[12.5px]" style={{ transform: "rotate(-20deg) scaleX(-1)" }} />
+            </span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-9">

@@ -495,6 +495,17 @@ export async function recordCartSnapshot(input: {
     }];
   });
 
+  /* ONE LINE PER THING. During the Christmas offer a fourth hookah is priced as
+     its own line (lib/christmas); saved as two, the restored bag would hold
+     the same product twice. */
+  for (let i = clean.length - 1; i > 0; i--) {
+    const same = clean.findIndex((x) => x.slug === clean[i].slug && JSON.stringify(x.options) === JSON.stringify(clean[i].options));
+    if (same < i) {
+      clean[same] = { ...clean[same], qty: clean[same].qty + clean[i].qty };
+      clean.splice(i, 1);
+    }
+  }
+
   if (!clean.length) {
     await cancelFlow(admin, cartJobKey(email), "cart_emptied");
     await admin.from("abandoned_carts").delete().eq("email", email);

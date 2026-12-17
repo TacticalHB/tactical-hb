@@ -26,7 +26,7 @@ import { findGiftCode, isGiftCodeShape } from "@/lib/gift-codes";
 export type VoucherCheck =
   /** amountEur for a loyalty voucher; percent (and amountEur 0) for a gift code. */
   | { ok: true; code: string; amountEur: number; percent?: number }
-  | { ok: false; reason: "auth" | "not_found" | "used" | "expired" | "min_order"; minOrderEur?: number };
+  | { ok: false; reason: "not_eligible" | "auth" | "not_found" | "used" | "expired" | "min_order"; minOrderEur?: number };
 
 export async function checkVoucher(rawCode: string, cart: unknown): Promise<VoucherCheck> {
   const code = String(rawCode ?? "").trim().toUpperCase();
@@ -38,6 +38,8 @@ export async function checkVoucher(rawCode: string, cart: unknown): Promise<Vouc
     const gift = await findGiftCode(code);
     if (!gift) return { ok: false, reason: "not_found" };
     if (gift.usedAt) return { ok: false, reason: "used" };
+    // Nothing in the bag a code may come off — say so rather than apply €0.
+    if (priceCart(cart).discountable.eur <= 0) return { ok: false, reason: "not_eligible" };
     return { ok: true, code: gift.code, amountEur: 0, percent: gift.percent };
   }
 
@@ -66,6 +68,7 @@ export async function checkVoucher(rawCode: string, cart: unknown): Promise<Vouc
   const minOrderEur = Number(data.min_order_eur) || 0;
   /* Measured on what a voucher may come off — sets are excluded (lib/sets). */
   const { discountable: subtotal } = priceCart(cart);
+  if (subtotal.eur <= 0) return { ok: false, reason: "not_eligible" };
   if (subtotal.eur < minOrderEur) return { ok: false, reason: "min_order", minOrderEur };
 
   return { ok: true, code: String(data.code), amountEur: Number(data.amount_eur) };

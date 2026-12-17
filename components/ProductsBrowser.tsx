@@ -7,6 +7,7 @@ import Link from "next/link";
 import { products as ALL, Product } from "@/lib/products";
 import { currencyForLocale, formatMoney, type Currency } from "@/lib/currency";
 import { ADDONS } from "@/lib/addons";
+import ChristmasBanner from "./christmas/ChristmasBanner";
 import NikeProductCard from "./NikeProductCard";
 
 /* "hookah" and "mouthpiece" got their own tabs on 17 Oct 2026 (Mario):
@@ -167,6 +168,10 @@ export default function ProductsBrowser({ locale }: { locale: string }) {
       <Suspense fallback={null}>
         <CategoryFromUrl onCategory={setCat} />
       </Suspense>
+      {/* The Christmas poster (until 31 Dec 2026; delete with lib/christmas).
+          On the whole catalogue and on the hookahs — not over a filter for
+          something else, where it would push the answer off the screen. */}
+      {(cat === "all" || cat === "hookah") && <ChristmasBanner locale={locale} />}
       <div className="page-container pt-8 pb-24">
         {/* Top bar.
 

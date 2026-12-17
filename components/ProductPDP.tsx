@@ -2,6 +2,12 @@
 
 import Image from "next/image";
 import SetContents from "./SetContents";
+import { CHRISTMAS_SLUG, christmasTotal } from "@/lib/christmas";
+import { useChristmas } from "./christmas/useChristmas";
+import OfferPicker from "./christmas/OfferPicker";
+import ChristmasStrip from "./christmas/ChristmasStrip";
+import { christmasCopy } from "./christmas/copy";
+import SantaHat from "./christmas/SantaHat";
 import { setFullPrice } from "@/lib/sets";
 import { colourName } from "@/lib/colour-names";
 import Link from "next/link";
@@ -387,6 +393,13 @@ export default function ProductPDP({ product, locale }: { product: Product; loca
   const isWindcover = product.category === "windcover";
   const [windcover, setWindcover] = useState<WindcoverOptions>({ timer: false });
 
+  /* CHRISTMAS OFFER, Project KI 06 until 31 Dec 2026 (lib/christmas): one, two
+     or three is chosen here, and the catalogue poster links straight to a
+     choice with ?qty=2. Delete with lib/christmas. */
+  const xmasOn = useChristmas();
+  const xmas = xmasOn && product.slug === CHRISTMAS_SLUG;
+  const [offerQty, setOfferQty] = useState(() => Math.min(3, Math.max(1, Math.floor(Number(searchParams.get("qty"))) || 1)));
+
   const basePrice = variants
     ? money(variants[variantIdx].price ?? product.price, variants[variantIdx].priceUah ?? product.priceUah)
     : money(product.price, product.priceUah);
@@ -503,7 +516,8 @@ export default function ProductPDP({ product, locale }: { product: Product; loca
 
   return (
     <div className="pt-16 min-h-screen" style={{ background: "#ffffff", color: "#111111" }}>
-      <Banner locale={locale} />
+      {/* The Christmas line takes the rotating strip's place until 31 Dec. */}
+      {xmasOn ? <ChristmasStrip locale={locale} /> : <Banner locale={locale} />}
 
       {/* ---- Main PDP grid ---- */}
       <div className="page-container pt-8 md:pt-12 pb-16">
@@ -513,7 +527,9 @@ export default function ProductPDP({ product, locale }: { product: Product; loca
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 max-w-[1100px] mx-auto">
 
           {/* Gallery: rail + main image */}
-          <div className="flex-1 flex flex-col-reverse md:flex-row gap-3 lg:sticky lg:top-24 self-start w-full mx-auto max-w-[620px] lg:max-w-none">
+          <div className="relative flex-1 flex flex-col-reverse md:flex-row gap-3 lg:sticky lg:top-24 self-start w-full mx-auto max-w-[620px] lg:max-w-none">
+            {/* Father Christmas hat on the corner of the photo (until 31 Dec). */}
+            {xmas && <SantaHat className="w-[46px] md:w-[58px] -top-[21px] md:-top-[27px] -right-[19px] md:-right-[25px] z-10" style={{ transform: "rotate(34deg)" }} />}
             {/* Thumbnail rail */}
             {photos.length > 1 && (
               <div className="flex md:flex-col gap-2 md:max-h-[600px] md:overflow-y-auto shrink-0">
@@ -631,7 +647,12 @@ export default function ProductPDP({ product, locale }: { product: Product; loca
                 <p className="text-lg font-medium mt-4">
                   {/* A set: its parts' price crossed out, then its own — never
                       a percentage (lib/sets). */}
-                  {product.setItems?.length ? (
+                  {xmas ? (
+                    <span className="flex items-baseline gap-3 flex-wrap">
+                      <Price money={{ eur: price.eur * offerQty, uah: price.uah * offerQty }} locale={locale} className="line-through font-normal text-[16px] text-[#707072]" />
+                      <Price money={christmasTotal(price, offerQty)} locale={locale} />
+                    </span>
+                  ) : product.setItems?.length ? (
                     <span className="flex items-baseline gap-3 flex-wrap">
                       <Price money={setFullPrice(product)} locale={locale} className="line-through font-normal text-[16px] text-[#707072]" />
                       <Price money={price} locale={locale} />
@@ -661,6 +682,8 @@ export default function ProductPDP({ product, locale }: { product: Product; loca
                 )}
               </>
             )}
+
+            {xmas && <OfferPicker unit={price} qty={offerQty} onQty={setOfferQty} locale={locale} />}
 
             {/* Colour variants — swatch selector (Black / Purple …) */}
             {variants && (
@@ -780,7 +803,8 @@ export default function ProductPDP({ product, locale }: { product: Product; loca
                       rubber: isHmd ? material.rubber : undefined,
                       timer: isWindcover ? windcover.timer : undefined,
                     },
-                    true
+                    true,
+                    xmas ? offerQty : 1
                   )
                 }
                 className="w-full h-14 rounded-full text-[15px] font-medium transition-opacity hover:opacity-85 cursor-pointer"
@@ -790,7 +814,7 @@ export default function ProductPDP({ product, locale }: { product: Product; loca
               >
                 {product.preorder
                   ? t(locale, { en: "Pre-Order", uk: "Передзамовити", ja: "予約注文", ar: "اطلب مسبقًا" })
-                  : L.addToBag}
+                  : xmas ? christmasCopy(locale).addN(offerQty) : L.addToBag}
               </button>
               <button
                 onClick={toggleFav}

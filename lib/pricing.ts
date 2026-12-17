@@ -3,6 +3,7 @@ import { materialUpcharge, materialWeightG } from "@/lib/hmd-options";
 import { timerUpcharge, timerWeightG } from "@/lib/windcover-options";
 import { addMoney, money, scaleMoney, subtractMoney, type Money } from "@/lib/currency";
 import { bundleFor, type Bundle, type BundleItem } from "@/lib/bundle";
+import { CHRISTMAS_SLUG, christmasLines, onChristmasOffer } from "@/lib/christmas";
 import type { Dims } from "@/lib/parcel";
 import { isSet, setAvailable, splitSetPrice, componentWeightG } from "@/lib/sets";
 
@@ -65,7 +66,8 @@ export type PricedCart = {
   bundle: Bundle | null;
   /**
    * The part of `subtotal` a gift code, voucher or rank discount may be taken
-   * from — everything except sets, whose price already is the reduction
+   * from — everything except sets and, while the Christmas offer runs, the
+   * hookahs on it (lib/christmas): their price already is the reduction
    * (Mario, 13 Nov 2026). Equal to `subtotal` when the basket holds no set.
    */
   discountable: Money;
@@ -75,7 +77,7 @@ export type PricedCart = {
 const MAX_QTY = 99;
 const MAX_LINES = 50;
 
-export function priceCart(input: unknown, locale = "en"): PricedCart {
+export function priceCart(input: unknown, locale = "en", now: number = Date.now()): PricedCart {
   const uk = locale === "uk";
   const raw: PricedLineInput[] = Array.isArray(input) ? (input as PricedLineInput[]).slice(0, MAX_LINES) : [];
 
@@ -84,6 +86,19 @@ export function priceCart(input: unknown, locale = "en"): PricedCart {
      is not on PricedLine because nothing else needs it and the persisted order
      line should not grow a field it never reads. */
   const bundleItems: BundleItem[] = [];
+  /* CHRISTMAS OFFER (lib/christmas; until 31 Dec 2026). The price depends on
+     how many hookahs are in the WHOLE bag, so they are counted across every
+     line first and priced once, where the first one appears — a request that
+     splits six into two lines of three still gets the offer on three. */
+  const offerOn = onChristmasOffer(CHRISTMAS_SLUG, now);
+  const offerQty = offerOn
+    ? Math.min(MAX_QTY, raw.reduce((n, l) => {
+        const q = l?.slug === CHRISTMAS_SLUG ? Math.floor(Number(l.qty)) : 0;
+        return n + (Number.isFinite(q) && q > 0 ? q : 0);
+      }, 0))
+    : 0;
+  let offerPriced = false;
+  let offerTotal = money(0, 0);
   for (const l of raw) {
     const product = products.find((p) => p.slug === l?.slug);
     // Unknown slug: drop the line rather than price it at zero.
@@ -129,6 +144,26 @@ export function priceCart(input: unknown, locale = "en"): PricedCart {
             timer: isCover && !!it.timer,
           },
           set: { slug: product.slug, name: setName },
+        });
+      }
+      continue;
+    }
+
+    if (offerOn && product.slug === CHRISTMAS_SLUG) {
+      if (offerPriced) continue;
+      offerPriced = true;
+      for (const part of christmasLines(money(product.price, product.priceUah), offerQty)) {
+        const total = scaleMoney(part.unit, part.qty);
+        offerTotal = addMoney(offerTotal, total);
+        lines.push({
+          slug: product.slug,
+          qty: part.qty,
+          name: uk ? product.nameUk : product.nameEn,
+          unit: part.unit,
+          total,
+          weightG: product.weightG,
+          dims: product.dims,
+          options: { variant: null, lid: false, rubber: false, timer: false },
         });
       }
       continue;
@@ -191,7 +226,7 @@ export function priceCart(input: unknown, locale = "en"): PricedCart {
   const bundle = bundleFor(bundleItems);
   const subtotal = bundle ? subtractMoney(subtotalFull, bundle.saved) : subtotalFull;
   const setTotal = lines.filter((l) => l.set).reduce<Money>((s, l) => addMoney(s, l.total), money(0, 0));
-  const discountable = subtractMoney(subtotal, setTotal);
+  const discountable = subtractMoney(subtotal, addMoney(setTotal, offerTotal));
 
   return { lines, subtotal, subtotalFull, bundle, discountable };
 }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { availabilityOf, products } from "@/lib/products";
 import ProductPDP from "@/components/ProductPDP";
+import { CHRISTMAS_SLUG, christmasTotal, onChristmasOffer } from "@/lib/christmas";
 import { SITE_NAME, SITE_URL, jsonLdScript, merchantReturnPolicy, pageMetadata, productKind, schemaAvailability } from "@/lib/seo";
 
 /* ---------------------------------------------------------------------------
@@ -78,6 +79,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const uk = locale === "uk";
   const name = uk ? product.nameUk : product.nameEn;
   const photo = product.gridImage || product.image;
+  /* The Offer quotes what the page shows: one Project KI 06 at the Christmas
+     price until 31 Dec 2026 (lib/christmas). */
+  const xmas = product.slug === CHRISTMAS_SLUG && onChristmasOffer(product.slug);
+  const offer = xmas ? christmasTotal({ eur: product.price, uah: product.priceUah }, 1) : { eur: product.price, uah: product.priceUah };
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -118,7 +123,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             /* Ukrainian storefront sells in hryvnia, the three export ones in
                euro — the same rule lib/currency applies, not a guess. */
             priceCurrency: uk ? "UAH" : "EUR",
-            price: uk ? product.priceUah : product.price,
+            price: uk ? offer.uah : offer.eur,
+            ...(xmas ? { priceValidUntil: "2026-12-31" } : {}),
             availability: schemaAvailability(availabilityOf(product)),
             seller: { "@type": "Organization", name: SITE_NAME },
             hasMerchantReturnPolicy: merchantReturnPolicy(locale),

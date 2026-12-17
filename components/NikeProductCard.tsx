@@ -11,6 +11,9 @@ import HeartButton from "./HeartButton";
 import Price from "./Price";
 import { money } from "@/lib/currency";
 import { setFullPrice } from "@/lib/sets";
+import { CHRISTMAS_SLUG, christmasTotal } from "@/lib/christmas";
+import { useChristmas } from "./christmas/useChristmas";
+import SantaHat from "./christmas/SantaHat";
 
 export default function NikeProductCard({ product, locale }: { product: Product; locale: string }) {
   const status = availabilityOf(product);
@@ -29,13 +32,17 @@ export default function NikeProductCard({ product, locale }: { product: Product;
      and the price that follows from it — belongs on the product page, where
      both add-ons come pre-selected. */
   const image = variants ? variants[idx].image : product.gridImage;
-  const price = variants
+  /* Project KI 06 until 31 Dec 2026: the price of one with the offer, the
+     ordinary one crossed out, and what two and three get (lib/christmas). */
+  const xmas = useChristmas() && product.slug === CHRISTMAS_SLUG;
+  const listPrice = variants
     ? money(variants[idx].price ?? product.price, variants[idx].priceUah ?? product.priceUah)
     : money(product.price, product.priceUah);
+  const price = xmas ? christmasTotal(listPrice, 1) : listPrice;
   const href = `/${locale}/products/${product.slug}`;
   /* A SET shows what its parts cost on their own, crossed out, before its
      own price — never a percentage (lib/sets). */
-  const fullPrice = product.setItems?.length ? setFullPrice(product) : null;
+  const fullPrice = product.setItems?.length ? setFullPrice(product) : xmas ? listPrice : null;
 
   return (
     <div onMouseLeave={() => setIdx(0)} className="relative">
@@ -57,6 +64,8 @@ export default function NikeProductCard({ product, locale }: { product: Product;
         label={t(locale, { uk: `Додати ${name} в обране`, en: `Add ${name} to favourites`, ja: `${name} をお気に入りに追加`, ar: `أضف ${name} إلى المفضّلة` })}
       />
       )}
+      {/* Father Christmas hat on the corner of Project KI 06 (until 31 Dec). */}
+      {xmas && <SantaHat className="w-[46px] -top-[21px] -left-[12px] sm:-left-[19px] z-10" style={{ transform: "rotate(-34deg) scaleX(-1)" }} />}
       {/* Image */}
       <Link href={href} className="block group">
         <div className="relative aspect-square overflow-hidden rounded-[20px]" style={{ background: "#f5f5f5" }}>

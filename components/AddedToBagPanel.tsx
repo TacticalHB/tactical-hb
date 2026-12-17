@@ -3,13 +3,16 @@
 import ProductThumb from "@/components/ProductThumb";
 import { pick } from "@/lib/i18n-text";
 import Link from "next/link";
-import { useCart, linePrice } from "./CartContext";
+import OfferNote from "./christmas/OfferNote";
+import LineTotal from "./LineTotal";
+import { useCart, lineFullPrice, linePrice } from "./CartContext";
 import { describeLine } from "@/lib/cart-display";
 import SlideOver, { CloseButton } from "./SlideOver";
 import Price from "./Price";
 import CartSuggestion from "./CartSuggestion";
 import AddonUpsell from "./cart/AddonUpsell";
 import CoverPairings from "./cart/CoverPairings";
+import { CHRISTMAS_SLUG } from "@/lib/christmas";
 import { products } from "@/lib/products";
 
 /* ---------------------------------------------------------------------------
@@ -70,12 +73,17 @@ export default function AddedToBagPanel({ locale }: { locale: string }) {
                 )}
               </dl>
               <div className="mt-2.5 text-[15px]" style={{ color: "var(--text)" }}>
-                <Price money={linePrice(lastAdded)} locale={locale} />
+                {lastAdded.qty > 1 || lineFullPrice(lastAdded).eur > linePrice(lastAdded).eur ? (
+                  <LineTotal unit={linePrice(lastAdded)} full={lineFullPrice(lastAdded)} qty={lastAdded.qty} locale={locale} />
+                ) : (
+                  <Price money={linePrice(lastAdded)} locale={locale} />
+                )}
               </div>
             </div>
           </div>
         )}
 
+        {lastAdded?.slug === CHRISTMAS_SLUG && <OfferNote locale={locale} className="mx-7 mt-5" />}
         {/* Lid / FEAR for a heat device, the timer for a cover — right under
             the thing just added, before anything else (15 Oct 2026). */}
         {lastAdded && <AddonUpsell line={lastAdded} locale={locale} mode="panel" />}

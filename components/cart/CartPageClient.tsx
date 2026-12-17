@@ -5,7 +5,8 @@ import PreorderNotice from "@/components/cart/PreorderNotice";
 import { pick, t } from "@/lib/i18n-text";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCart, lineKey, linePrice } from "@/components/CartContext";
+import OfferNote from "@/components/christmas/OfferNote";
+import { useCart, lineKey, lineFullPrice, linePrice } from "@/components/CartContext";
 import { describeLine } from "@/lib/cart-display";
 import CartInfoSections from "./CartInfoSections";
 import NewsletterPromo from "@/components/NewsletterPromo";
@@ -179,7 +180,7 @@ export default function CartPageClient({
                       {d.name}
                     </Link>
                     <span className="text-[17px] shrink-0" style={{ color: "var(--text)" }}>
-                      <LineTotal unit={linePrice(l)} qty={l.qty} locale={locale} />
+                      <LineTotal unit={linePrice(l)} full={lineFullPrice(l)} qty={l.qty} locale={locale} />
                     </span>
                   </div>
 
@@ -235,6 +236,7 @@ export default function CartPageClient({
         <aside className="lg:sticky lg:top-28 p-7" style={{ background: "var(--bg-soft)" }}>
           <h2 className="text-[17px] font-medium mb-6" style={{ color: "var(--text)" }}>{L.summary}</h2>
           <PreorderNotice lines={lines} locale={locale} className="mb-6" />
+          <OfferNote locale={locale} className="mb-5" />
 
           <div className="flex flex-col gap-3 text-[14px]">
             <div className="flex items-center justify-between">

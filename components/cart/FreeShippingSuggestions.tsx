@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { products, availabilityOf, type Product } from "@/lib/products";
 import { useCart, linePrice, type CartLine } from "@/components/CartContext";
 import { bundleFor } from "@/lib/bundle";
+import { onChristmasOffer } from "@/lib/christmas";
 import { permanentDiscount } from "@/lib/loyalty/ranks";
 import { addMoney, money, scaleMoney, subtractMoney, type Money } from "@/lib/currency";
 import { FREE_SHIPPING_UAH, freeShippingApplies, toFreeShipping } from "@/lib/free-shipping";
@@ -44,7 +45,7 @@ function basketGoods(lines: CartLine[], rankDiscountRate: number): Money {
   /* The perk never comes off a set's share (lib/sets). */
   const setTotal = lines.reduce<Money>((s, l) => {
     const p = products.find((x) => x.slug === l.slug);
-    return p?.category === "set" ? addMoney(s, scaleMoney(linePrice(l), l.qty)) : s;
+    return p?.category === "set" || onChristmasOffer(l.slug) ? addMoney(s, scaleMoney(linePrice(l), l.qty)) : s;
   }, money(0, 0));
   return subtractMoney(subtotal, permanentDiscount(rankDiscountRate, subtractMoney(subtotal, setTotal)));
 }

@@ -3,6 +3,9 @@ import { jsonLdScript, metadataFor, organizationJsonLd, websiteJsonLd, SITE_NAME
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { getLocale } from "next-intl/server";
+import HomeGreeting from "@/components/christmas/HomeGreeting";
+import SantaHat from "@/components/christmas/SantaHat";
+import ChristmasStrip from "@/components/christmas/ChristmasStrip";
 import Bestsellers from "@/components/Bestsellers";
 import MissionMonitor from "@/components/MissionMonitor";
 import Reveal from "@/components/Reveal";
@@ -54,6 +57,7 @@ function HomeContent({ locale }: { locale: string }) {
           shouty section. The product photo is a transparent cut-out, so it
           floats directly on the page — no panel, no frame. */}
       <section className="relative min-h-screen pt-16 flex flex-col">
+        <ChristmasStrip locale={locale} className="md:mb-8" />
         <div className="flex-1 w-full page-container grid md:grid-cols-2 gap-8 md:gap-12 items-center py-12 md:py-0">
           {/* Copy. Nudged in from the page gutter on wide screens so the block
               sits nearer the centre of the composition rather than hard against
@@ -61,6 +65,7 @@ function HomeContent({ locale }: { locale: string }) {
               column to balance against there. */}
           <div className="md:pl-8 lg:pl-16">
             <Reveal>
+              <HomeGreeting />
               <div className="flex items-center gap-4 mb-8">
                 <span className="w-10 h-px" style={{ background: "var(--border-strong)" }} />
                 <span
@@ -77,7 +82,12 @@ function HomeContent({ locale }: { locale: string }) {
                 className="font-display leading-[0.86]"
                 style={{ color: "var(--text)", fontSize: "clamp(3.25rem, 8vw, 6.5rem)" }}
               >
-                TACTICAL HB
+                {/* The hat sits on the T until 31 Dec 2026. dir=ltr keeps the T
+                    on the left in Arabic too, where the heading is right-aligned. */}
+                <span dir="ltr" className="relative inline-block">
+                  TACTICAL HB
+                  <SantaHat style={{ width: "0.5em", left: "-0.2em", top: "-0.28em", transform: "rotate(-20deg) scaleX(-1)" }} />
+                </span>
               </h1>
             </Reveal>
 

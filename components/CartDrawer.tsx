@@ -4,7 +4,7 @@ import ProductThumb from "@/components/ProductThumb";
 import PreorderNotice from "@/components/cart/PreorderNotice";
 import { pick } from "@/lib/i18n-text";
 import Link from "next/link";
-import { useCart, lineKey, linePrice } from "./CartContext";
+import { useCart, lineKey, lineFullPrice, linePrice } from "./CartContext";
 import { describeLine } from "@/lib/cart-display";
 import SlideOver, { CloseButton } from "./SlideOver";
 import Price from "./Price";
@@ -104,7 +104,7 @@ export default function CartDrawer({ locale }: { locale: string }) {
                         {d.name}
                       </span>
                       <span className="text-[14px] shrink-0" style={{ color: "var(--text)" }}>
-                        <LineTotal unit={linePrice(l)} qty={l.qty} locale={locale} />
+                        <LineTotal unit={linePrice(l)} full={lineFullPrice(l)} qty={l.qty} locale={locale} />
                       </span>
                     </div>
                     <div className="mt-1 text-[12.5px] leading-relaxed" style={{ color: "var(--text-muted)" }}>

@@ -4,6 +4,7 @@ import { CartProvider } from "@/components/CartContext";
 import CartSnapshotSync from "@/components/CartSnapshotSync";
 import { FavouritesProvider } from "@/components/FavouritesProvider";
 import { Toaster } from "sonner";
+import ChristmasDecor from "@/components/christmas/ChristmasDecor";
 import CookieConsent from "@/components/CookieConsent";
 
 /* ---------------------------------------------------------------------------
@@ -27,6 +28,8 @@ export default async function ShopLayout({
         <CartSnapshotSync locale={locale} />
         <main className="flex-1">{children}</main>
         <Footer />
+        {/* Snow and lights until 31 Dec 2026 — delete with lib/christmas. */}
+        <ChristmasDecor locale={locale} />
         <Toaster position="bottom-center" richColors closeButton />
         <CookieConsent locale={locale} />
       </CartProvider>

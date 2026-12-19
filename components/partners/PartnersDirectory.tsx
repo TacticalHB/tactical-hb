@@ -121,7 +121,7 @@ export default function PartnersDirectory({
                 aria-pressed={on}
                 aria-controls="partner-panel"
                 onClick={() => setSelected(on ? null : c.code)}
-                className="group relative w-full text-start p-3 sm:p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5"
+                className="group relative w-full h-full flex flex-col justify-start text-start p-3 sm:p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5"
                 style={{
                   background: "var(--bg-card)",
                   border: `1px solid ${on ? "var(--accent-ink)" : "var(--border)"}`,

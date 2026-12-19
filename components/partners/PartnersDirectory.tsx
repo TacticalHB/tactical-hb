@@ -137,7 +137,7 @@ export default function PartnersDirectory({
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span
-                  className="block w-[72%] sm:w-[56%] md:w-[38%] lg:w-[32%] aspect-[4/3] overflow-hidden mb-4 sm:mb-6 transition-transform duration-300 group-hover:scale-[1.02]"
+                  className="block w-[54%] sm:w-[56%] md:w-[38%] lg:w-[32%] aspect-[4/3] overflow-hidden mb-3 sm:mb-6 transition-transform duration-300 group-hover:scale-[1.02]"
                   style={{ boxShadow: "0 0 0 1px rgba(17,17,20,0.12), 0 10px 24px -14px rgba(17,17,20,0.45)" }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}

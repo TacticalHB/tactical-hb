@@ -1,6 +1,7 @@
 {
   "nav": {
     "products": "製品",
+    "partners": "パートナー",
     "wholesale": "卸売",
     "about": "ブランドについて",
     "contact": "お問い合わせ",
@@ -78,6 +79,8 @@
     "wholesale_desc": "ラウンジと小売店向けの取引条件。ヨーロッパ、中東、米国で33の卸売パートナーが稼働中です。お申し込みはこちらから。",
     "contact_title": "お問い合わせ",
     "contact_desc": "製品、卸売条件、ご注文についてのご質問。Tactical HB のチームへ直接ご連絡ください。",
+    "partners_title": "パートナー — Tactical HB の取扱店",
+    "partners_desc": "世界各地で Tactical HB を取り扱うショップとラウンジ。国を選んで、各店の Tactical HB ページへ直接どうぞ。",
     "setup_title": "セットを組む",
     "setup_desc": "ボウル、ヒートマネジメントデバイス、ウインドカバーを一点ずつ選んで、Tactical HB のフルセットを組み立てられます。",
     "delivery_title": "お支払いと配送",

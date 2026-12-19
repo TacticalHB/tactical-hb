@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { products } from "@/lib/products";
 import { SITE_URL, alternatesFor } from "@/lib/seo";
+import { PARTNERS_LIVE } from "@/lib/partners";
 
 /* ---------------------------------------------------------------------------
    The sitemap.
@@ -35,6 +36,8 @@ const STATIC_PATHS = [
      sitemap must not list a URL that redirects. */
   { path: "/setup", priority: 0.8, changeFrequency: "monthly" as const },
   { path: "/wholesale", priority: 0.8, changeFrequency: "monthly" as const },
+  // /partners joins when it launches (PARTNERS_LIVE in lib/partners.ts).
+  ...(PARTNERS_LIVE ? [{ path: "/partners", priority: 0.7, changeFrequency: "monthly" as const }] : []),
   { path: "/about", priority: 0.7, changeFrequency: "monthly" as const },
   { path: "/mr-hb", priority: 0.6, changeFrequency: "monthly" as const },
   { path: "/contact", priority: 0.6, changeFrequency: "yearly" as const },

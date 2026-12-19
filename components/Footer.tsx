@@ -9,9 +9,11 @@ import PaymentMethods from "./PaymentMethods";
 import SocialLinks from "./SocialLinks";
 import { ADMIN_EMAIL, SALES_EMAIL } from "@/lib/contact-info";
 import Wordmark from "@/components/Wordmark";
+import { PARTNERS_LINKED } from "@/lib/partners";
 
 export default function Footer() {
   const t = useTranslations("footer");
+  const n = useTranslations("nav");
   const locale = useLocale();
   const pathname = usePathname();
 
@@ -52,6 +54,11 @@ export default function Footer() {
             so the old 12px gutter on top of it just spread three lines of
             text down the page. */}
         <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-0">
+          {PARTNERS_LINKED && (
+            <Link href={`/${locale}/partners`} className="text-sm tracking-[0.2em] uppercase nav-link flex items-center h-11">
+              {n("partners")}
+            </Link>
+          )}
           <Link href={`/${locale}/delivery`} className="text-sm tracking-[0.2em] uppercase nav-link flex items-center h-11">
             {t("link_delivery")}
           </Link>

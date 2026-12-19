@@ -1,6 +1,7 @@
 {
   "nav": {
     "products": "Products",
+    "partners": "Partners",
     "wholesale": "Wholesale",
     "about": "About",
     "contact": "Contact",
@@ -356,6 +357,8 @@
     "wholesale_desc": "Trade terms for lounges and retailers. 33 active wholesale partners across Europe, the Middle East and the USA — apply to become one.",
     "contact_title": "Contact",
     "contact_desc": "Questions about products, wholesale terms or an existing order. Reach the Tactical HB team directly.",
+    "partners_title": "Partners — Where to Find Tactical HB",
+    "partners_desc": "Shops and lounges around the world that stock Tactical HB. Choose a country and go straight to their Tactical HB page.",
     "setup_title": "Build a Setup",
     "setup_desc": "Put a full Tactical HB setup together piece by piece — bowl, heat management device and wind cover, matched and priced as you go.",
     "delivery_title": "Payment & Delivery",

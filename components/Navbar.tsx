@@ -12,6 +12,7 @@ import AddedToBagPanel from "./AddedToBagPanel";
 import SearchOverlay from "./SearchOverlay";
 import AccountMenu from "./AccountMenu";
 import LocaleSwitch from "@/components/LocaleSwitch";
+import { PARTNERS_LINKED } from "@/lib/partners";
 
 function SearchIcon() {
   return (
@@ -49,6 +50,7 @@ export default function Navbar({ locale }: { locale: string }) {
 
   const navLinks = [
     { href: `/${locale}/products`, label: t("products") },
+    ...(PARTNERS_LINKED ? [{ href: `/${locale}/partners`, label: t("partners") }] : []),
     { href: `/${locale}/wholesale`, label: t("wholesale") },
     { href: `/${locale}/about`, label: t("about") },
     { href: `/${locale}/contact`, label: t("contact") },

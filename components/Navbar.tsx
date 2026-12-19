@@ -50,9 +50,11 @@ export default function Navbar({ locale }: { locale: string }) {
 
   const navLinks = [
     { href: `/${locale}/products`, label: t("products") },
-    ...(PARTNERS_LINKED ? [{ href: `/${locale}/partners`, label: t("partners") }] : []),
     { href: `/${locale}/wholesale`, label: t("wholesale") },
     { href: `/${locale}/about`, label: t("about") },
+    // Before Contact, not beside Products: partners are where to find us
+    // abroad, not the main way to buy, and Contact stays last as people expect.
+    ...(PARTNERS_LINKED ? [{ href: `/${locale}/partners`, label: t("partners") }] : []),
     { href: `/${locale}/contact`, label: t("contact") },
   ];
 

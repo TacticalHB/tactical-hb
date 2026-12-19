@@ -202,7 +202,28 @@ export default function PartnersDirectory({
                     className="flex flex-col gap-5 p-5 sm:p-6"
                     style={{ border: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.03)" }}
                   >
-                    <div>
+                    <div className="flex items-start gap-4 sm:gap-5">
+                      {(p.logo || p.placeholder) && (
+                        <div
+                          className="w-[88px] sm:w-[112px] aspect-[3/2] shrink-0 flex items-center justify-center p-2.5"
+                          style={{ background: "#f4f3f0" }}
+                        >
+                          {p.logo ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={`/partners/${p.logo}`}
+                              alt={p.name}
+                              className="max-w-full max-h-full object-contain"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span className="font-display text-lg tracking-[0.2em]" style={{ color: "rgba(17,17,20,0.25)" }}>
+                              LOGO
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span
                           className="text-[10px] tracking-[0.22em] uppercase px-2.5 py-1"
@@ -235,6 +256,7 @@ export default function PartnersDirectory({
                           @{p.instagram}
                         </a>
                       )}
+                    </div>
                     </div>
 
                     {href ? (

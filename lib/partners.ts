@@ -46,6 +46,13 @@ export type PublicPartner = {
   highlight?: boolean;
   /** Instagram handle without the @, optional. */
   instagram?: string;
+  /**
+   * File name in /public/partners (e.g. "hookah-point.svg"). Shown on a light
+   * plate so any logo colour works on the dark panel. SVG or a transparent
+   * PNG at least 600 px wide. Without one the card shows a LOGO stand-in for
+   * placeholders and nothing at all for real partners.
+   */
+  logo?: string;
   placeholder?: boolean;
 };
 
